@@ -437,7 +437,7 @@ body.dark-mode .btn-quiero-territorio {
   background: var(--card-bg);
   width: 100%;
   max-width: 460px;
-  max-height: 85vh;
+  max-height: 90dvh; /* Aumentado ligeramente para aprovechar mejor la pantalla */
   border-radius: 24px;
   padding: 24px;
   box-shadow: 0 25px 50px rgba(0,0,0,0.3);
@@ -445,8 +445,8 @@ body.dark-mode .btn-quiero-territorio {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  /* QUITAMOS EL overflow-y: auto GENERAL DE AQUÍ PARA QUE NO SE MUEVA TODO EL BLOQUE */
-  overflow: hidden; 
+  overflow-y: auto; /* Permite scroll fluido de todo el modal si es necesario */
+  -webkit-overflow-scrolling: touch;
   animation: modalScaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -477,13 +477,10 @@ body.dark-mode .preferencias-content {
 .pref-grid-zonas {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 6px; /* Reducido de 8px a 6px para que estén más juntos */
+  gap: 6px;
   margin-bottom: 20px;
-  max-height: 45vh;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
-  padding-right: 4px;
+  max-height: none !important; /* Muestra todas las zonas desplegadas sin recortes */
+  overflow: visible !important;
 }
 
 .pref-btn-opcion {
@@ -1840,12 +1837,9 @@ function poblarZonasModal(datosPortalParam) {
     let containerZonas = document.getElementById('pref-zonas-container');
     if (!containerZonas) return;
 
-    // ---> LO PONGO EXACTAMENTE AQUÍ <---
-    containerZonas.style.maxHeight = "55vh";
-    containerZonas.style.overflowY = "auto";
-    containerZonas.style.webkitOverflowScrolling = "touch";
-    containerZonas.style.touchAction = "pan-y";
-    // -----------------------------------
+    // Quitamos la restricción de altura interna para que se muestren todas
+    containerZonas.style.maxHeight = "none";
+    containerZonas.style.overflowY = "visible";
 
     let htmlZonas = `<div class="pref-btn-opcion selected" onclick="togglePrefBoton(this)" data-val="CUALQUIERA">CUALQUIERA</div>`;
     
