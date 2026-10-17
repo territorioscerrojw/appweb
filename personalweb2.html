@@ -1332,20 +1332,32 @@ body.dark-mode .banner-carga-card {
 <!-- Modal de Preferencias: "QUIERO UN TERRITORIO" -->
 <div id="preferencias-modal" onclick="if(event.target === this) cerrarModalPreferencias()">
     <div class="preferencias-content" onclick="event.stopPropagation()">
-        <div class="preferencias-title">PREFERENCIAS <span style="font-size: 0.75rem; font-weight: 600; text-transform: none; display: block; margin-top: 4px; opacity: 0.8;">(selecciona una o varias opciones)</span></div>
+        <div class="preferencias-title">PREFERENCIAS <span style="font-size: 0.75rem; font-weight: 600; text-transform: none; display: block; margin-top: 4px; opacity: 0.8;">(selecciona tus opciones)</span></div>
         
         <div class="preferencias-section-label">1. ZONA</div>
         <div id="pref-zonas-container" class="pref-grid-zonas">
-            <!-- Se poblará dinámicamente con todas las barriadas (excluyendo NEGOCIOS) -->
+            <!-- Se poblará dinámicamente con todas las barriadas -->
         </div>
 
         <div class="preferencias-section-label">2. TIPO</div>
         <div class="pref-grid-tipos" id="pref-tipos-container">
-            <!-- ¡AQUÍ AÑADIMOS , event! -->
             <div class="pref-btn-opcion selected" onclick="togglePrefBoton(this, event)" data-val="CUALQUIERA">CUALQUIERA</div>
             <div class="pref-btn-opcion" onclick="togglePrefBoton(this, event)" data-val="CASAS">CASAS</div>
             <div class="pref-btn-opcion" onclick="togglePrefBoton(this, event)" data-val="BLOQUES">BLOQUES</div>
             <div class="pref-btn-opcion" onclick="togglePrefBoton(this, event)" data-val="NEGOCIOS">NEGOCIOS</div>
+        </div>
+
+        <div class="preferencias-section-label">3. PERSONAL O GRUPO</div>
+        <div class="pref-grid-tipos" id="pref-modo-container">
+            <div class="pref-btn-opcion selected" onclick="seleccionarOpcionUnica(this, 'pref-modo-container')" data-val="PERSONAL">PERSONAL</div>
+            <div class="pref-btn-opcion" onclick="seleccionarOpcionUnica(this, 'pref-modo-container')" data-val="GRUPO">GRUPO</div>
+        </div>
+
+        <div class="preferencias-section-label">4. CANTIDAD</div>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 25px;">
+            <button type="button" class="pref-btn-opcion" style="width: 44px; height: 44px; min-height: 44px; font-size: 20px; font-weight: 800; border-radius: 50%;" onclick="cambiarCantidad(-1)">-</button>
+            <span id="pref-cantidad-val" style="font-size: 22px; font-weight: 800; min-width: 30px; text-align: center; color: var(--primary);">1</span>
+            <button type="button" class="pref-btn-opcion" style="width: 44px; height: 44px; min-height: 44px; font-size: 20px; font-weight: 800; border-radius: 50%;" onclick="cambiarCantidad(1)">+</button>
         </div>
 
         <div class="preferencias-buttons-row">
@@ -1919,25 +1931,42 @@ function cerrarModalPreferencias() {
   }
 
 
-  function enviarPreferenciasTerritorio() {
+ function enviarPreferenciasTerritorio() {
     const modal = document.getElementById('preferencias-modal');
     
+    // 1. ZONAS
     let zonasSeleccionadas = [];
     document.querySelectorAll('#pref-zonas-container .pref-btn-opcion.selected').forEach(el => {
         zonasSeleccionadas.push(el.getAttribute('data-val'));
     });
 
+    // 2. TIPOS
     let tiposSeleccionados = [];
-    document.querySelectorAll('.pref-grid-tipos .pref-btn-opcion.selected').forEach(el => {
+    document.querySelectorAll('#pref-tipos-container .pref-btn-opcion.selected').forEach(el => {
         tiposSeleccionados.push(el.getAttribute('data-val'));
     });
+
+    // 3. PERSONAL O GRUPO
+    let modoSeleccionado = "PERSONAL";
+    const elModo = document.querySelector('#pref-modo-container .pref-btn-opcion.selected');
+    if (elModo) {
+        modoSeleccionado = elModo.getAttribute('data-val');
+    }
+
+    // 4. CANTIDAD
+    const elCantidad = document.getElementById('pref-cantidad-val');
+    const cantidadSeleccionada = elCantidad ? elCantidad.innerText.trim() : "1";
 
     if (zonasSeleccionadas.length === 0) zonasSeleccionadas = ["CUALQUIERA"];
     if (tiposSeleccionados.length === 0) tiposSeleccionados = ["CUALQUIERA"];
 
     const correoDestino = "territorioscerro.jw@gmail.com";
     const asunto = "Solicitud de nuevo territorio (Preferencias)";
-    const cuerpo = `${nombreH} solicita un territorio con las siguientes preferencias:\n\n- Zonas: ${zonasSeleccionadas.join(', ')}\n- Tipos: ${tiposSeleccionados.join(', ')}`;
+    const cuerpo = `${nombreH} solicita territorio(s) con las siguientes preferencias:\n\n` +
+                   `- Zonas: ${zonasSeleccionadas.join(', ')}\n` +
+                   `- Tipos: ${tiposSeleccionados.join(', ')}\n` +
+                   `- Asignación: ${modoSeleccionado}\n` +
+                   `- Cantidad: ${cantidadSeleccionada}`;
 
     const urlEmail = `${urlAppScript}?action=enviarCorreo&destinatario=${encodeURIComponent(correoDestino)}&asunto=${encodeURIComponent(asunto)}&cuerpo=${encodeURIComponent(cuerpo)}`;
 
@@ -1952,7 +1981,25 @@ function cerrarModalPreferencias() {
           console.error("Error al enviar preferencias:", err);
           alert("Solicitud enviada al departamento de territorios. En breve recibirás respuesta.");
       });
-  }
+}
+// Permite seleccionar solo una opción entre Personal / Grupo
+function seleccionarOpcionUnica(btn, contenedorId) {
+    const contenedor = document.getElementById(contenedorId);
+    if (!contenedor) return;
+    contenedor.querySelectorAll('.pref-btn-opcion').forEach(el => el.classList.remove('selected'));
+    btn.classList.add('selected');
+}
+
+// Incrementa o disminuye la cantidad con un mínimo de 1
+function cambiarCantidad(delta) {
+    const el = document.getElementById('pref-cantidad-val');
+    if (!el) return;
+    let actual = parseInt(el.innerText, 10) || 1;
+    actual += delta;
+    if (actual < 1) actual = 1;
+    el.innerText = actual;
+}
+  
 
   function procesarFechasYBarras(datos) {
     const inicioStr = datos.fechaInicioCampaña;
