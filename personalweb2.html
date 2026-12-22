@@ -1237,53 +1237,7 @@ body.dark-mode .banner-carga-card {
 </style>
 </head>
 <body>
-  <!-- === INICIO BLOQUEO PROVISIONAL === -->
-<style id="estilo-bloqueo-provisional">
-  #aviso-provisional-cierre {
-    position: fixed;
-    inset: 0;
-    z-index: 2147483647;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: #dedee3;
-    color: #1c1c1e;
-    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
-    text-align: center;
-  }
-  body.dark-mode #aviso-provisional-cierre {
-    background: #0d1117;
-    color: #f0f6fc;
-  }
-  #aviso-provisional-cierre .caja-aviso {
-    max-width: 460px;
-    width: 100%;
-    padding: 32px 24px;
-    border-radius: 20px;
-    background: #fcfcfc;
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.12);
-    font-size: 18px;
-    line-height: 1.6;
-    font-weight: 500;
-  }
-  body.dark-mode #aviso-provisional-cierre .caja-aviso {
-    background: #161b22;
-    border-color: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.5);
-  }
-</style>
-<div id="aviso-provisional-cierre" role="alert" aria-live="polite">
-  <div class="caja-aviso">
-    La aplicación ya no está disponible. Tus territorios se han cerrado. Si necesitas territorios acude al departamento de territorios de tu nueva congregación. Gracias.
-  </div>
-</div>
-<script id="script-bloqueo-provisional">
-  // Evita que se carguen datos ni se haga fetch mientras el bloqueo está activo
-  window.cargar = function () {};
-</script>
-<!-- === FIN BLOQUEO PROVISIONAL === -->
+  
 <!-- BANNER DE CARGA -->
 <div id="banner-carga">
   <div class="banner-carga-card">
